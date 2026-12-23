@@ -63,6 +63,7 @@ function download(i) {
     "results.csv",
     "tickets.csv",
     "subscriptions.csv",
+    "workbook.md",
   ][i];
   a.href = URL.createObjectURL(
     new Blob(
@@ -78,6 +79,7 @@ function download(i) {
           lastResults,
           tickets,
           subscriptions,
+          workbook(),
         ][i],
       ],
       { type: "application/octet-stream" },

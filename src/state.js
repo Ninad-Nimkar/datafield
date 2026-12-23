@@ -7,6 +7,7 @@ const state = {
   sql: {},
   project: {},
   solved: {},
+  workshopNotes: {},
   drafts: {},
   skill: "SQL",
   level: "all",

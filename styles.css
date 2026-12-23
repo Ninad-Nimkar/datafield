@@ -979,3 +979,39 @@ dialog .row {
     letter-spacing: 0.6px;
   }
 }
+
+.workshop {
+  margin-top: 28px;
+  padding: 2px 18px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.workshop summary {
+  color: var(--sage);
+  font-size: 15px;
+}
+.workshop li {
+  padding: 4px 0 6px 6px;
+  color: var(--body);
+}
+.workshop li::marker {
+  color: var(--sun);
+  font-weight: 700;
+}
+.workshop ol {
+  padding-left: 20px;
+}
+.workshop textarea {
+  background: var(--paper);
+}
+.workshop .actions .actions {
+  margin: 0;
+}
+.workshop .small {
+  margin: 0;
+  font-size: 13px;
+}
+.workshop summary:hover {
+  background: transparent;
+}

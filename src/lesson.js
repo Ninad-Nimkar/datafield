@@ -1,13 +1,6 @@
 function lesson() {
   const i = state.idx;
-  const {
-    title: name,
-    intro,
-    example,
-    question,
-    answer,
-    explanation,
-  } = lessons[i];
+  const { title: name, intro, example, question, answer } = lessons[i];
   const [title, body] = example.split("~");
   const sql = answer === "SQL";
   const multipleChoice = answer.includes(";");
@@ -68,7 +61,8 @@ function lesson() {
       ${i ? button(icon("arrow-left") + "Previous", "go(0," + (i - 1) + ")") : ""}
       <div id="next"></div>
     </div>
-    ${button(icon("pencil-line") + "Practice " + moduleSkills[Math.floor(i / moduleSize)] + icon("arrow-right"), "practiceSkill(moduleSkills[Math.floor(state.idx/moduleSize)])", "link related")}`;
+    ${button(icon("pencil-line") + "Practice " + moduleSkills[Math.floor(i / moduleSize)] + icon("arrow-right"), "practiceSkill(moduleSkills[Math.floor(state.idx/moduleSize)])", "link related")}
+    ${workshop(Math.floor(i / moduleSize), i % moduleSize === moduleSize - 1)}`;
   if (state.done[i]) showCompletion();
 }
 
@@ -81,7 +75,7 @@ function choose(n) {
 }
 
 function grade() {
-  let { answer, hint, explanation } = lessons[state.idx],
+  let { answer, hint } = lessons[state.idx],
     multipleChoice = answer.includes(";"),
     val = multipleChoice ? choice : $("input").value;
   if (val === undefined || val === "")
@@ -92,7 +86,7 @@ function grade() {
   feedback(
     correct,
     correct
-      ? explanation
+      ? ""
       : multipleChoice
         ? "Try again. Review the example or open the worked solution."
         : hint,

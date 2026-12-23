@@ -15,9 +15,12 @@ async function verify() {
       console.error(error);
       errors.push(error);
     });
-    page.setDefaultTimeout(4000);
+    page.setDefaultTimeout(process.env.LIVE ? 15000 : 5000);
     await page.clock.install({ time: new Date("2026-01-31T18:29:00Z") });
-    await page.goto(pathToFileURL(path.join(__dirname, "index.html")).href);
+    const target = process.env.LIVE
+      ? "https://ninad-nimkar.github.io/datafield/"
+      : pathToFileURL(path.join(__dirname, "index.html")).href;
+    await page.goto(target);
     if (process.env.PREVIEW) await page.screenshot({ path: "desktop.png" });
     await page.locator(".answer").nth(1).click();
     await page.locator(".quiz .primary").click();
@@ -45,10 +48,18 @@ async function verify() {
     await page.setViewportSize({ width: 375, height: 810 });
     if (process.env.PREVIEW) await page.screenshot({ path: "activity.png" });
     const total = await page.evaluate(() => lessons.length);
+    assert.equal(total, 64);
+    assert.equal(await page.evaluate(() => workshops.length), 16);
     for (let i = 0; i < total; i++) {
       await page.evaluate((i) => {
         go(0, i);
-        const { answer, hint } = lessons[i];
+        const { answer, hint, explanation } = lessons[i];
+        if (document.querySelector("main").textContent.includes(explanation))
+          throw new Error("Explanation visible in lesson " + i);
+        solution();
+        if (!document.querySelector("dialog").textContent.includes(explanation))
+          throw new Error("Missing explanation in lesson " + i);
+        document.querySelector("dialog").close();
         if (answer === "SQL") {
           document.querySelector(".code").value = hint;
           runSQL();
@@ -74,6 +85,9 @@ async function verify() {
     await page.locator(".primary").click();
     await page.waitForSelector("#result tbody");
     assert.equal(await page.locator("#result tbody tr").count(), 10);
+    const sqlDownload = page.waitForEvent("download");
+    await page.getByText("Export results", { exact: true }).click();
+    assert.equal((await sqlDownload).suggestedFilename(), "results.csv");
     await page.evaluate(() => go(2));
     await page.locator("input").first().fill("Web");
     await page.locator("input").last().fill("1210");
@@ -87,7 +101,7 @@ async function verify() {
       total,
     );
     assert.equal(await page.evaluate(() => state.projectDate), "2026-02-01");
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 9; i++) {
       if (i === 5) continue;
       const event = page.waitForEvent("download");
       await page.evaluate((id) => download(id), i);
@@ -95,11 +109,18 @@ async function verify() {
       assert.equal(await downloadFile.failure(), null);
     }
     // Verify the practice page via its controls, including the small-screen menu.
+    await page.evaluate(() => go(0, 3));
+    await page.fill("#workshopNotes", "My project brief");
+    await page.click("#modelAnswer");
+    assert.match(await page.locator("dialog").innerText(), /13,855/);
+    await page.keyboard.press("Escape");
+    await page.reload();
+    assert.equal(await page.inputValue("#workshopNotes"), "My project brief");
     await page.locator("#theme").click();
     const chosenTheme = await page.getAttribute("html", "data-theme");
     await page.reload();
     assert.equal(await page.getAttribute("html", "data-theme"), chosenTheme);
-    await page.getByText("Practice", { exact: true }).click();
+    await page.getByRole("button", { name: "Practice", exact: true }).click();
     await page.selectOption("#level", "2");
     assert.equal(await page.locator(".problemList button").count(), 6);
     await page.click(".problemToggle");
@@ -121,7 +142,7 @@ async function verify() {
     await page.locator(".problem .primary").click();
     assert.match(await page.locator("#feedback").innerText(), /Correct/);
     await page.reload();
-    await page.getByText("Practice", { exact: true }).click();
+    await page.getByRole("button", { name: "Practice", exact: true }).click();
     assert.equal(await page.inputValue("#workpad"), "df.isna().sum().sum()");
     await page.selectOption("#skill", "SQL");
     await page.selectOption("#level", "2");
@@ -191,7 +212,7 @@ async function verify() {
 
     assert.deepEqual(errors, []);
     console.log(
-      "Passed lessons, local dates, reviews, mobile width, SQL, project and downloads.",
+      "Passed 64 lessons, 72 practice problems, local dates, theme, solutions, workbook, mobile width, SQL, project and downloads.",
     );
   } finally {
     await browser.close();
@@ -201,4 +222,3 @@ verify().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
-

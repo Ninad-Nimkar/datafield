@@ -14,6 +14,8 @@ function go(destination, lessonIndex = state.idx) {
   state.idx = lessonIndex;
   opened = Math.floor(lessonIndex / moduleSize);
   choice = undefined;
+  if (location.hash !== routeFor(page))
+    history.replaceState(null, "", routeFor(page));
   save();
   document.title =
     (page === 0 ? lessons[lessonIndex].title : navigation[page]) +
@@ -115,5 +117,16 @@ function sidebar() {
     <div class="moduleList">${modules.map(moduleSection).join("")}</div>
     <button class="mod" onclick="go(2)"><span class="number">${icon(state.finished ? "check" : "trophy")}</span>Final project</button>`;
 }
+// Public links select a workspace. The course always resumes at the saved lesson.
+function routeFor(index) {
+  return ["#course", "#sql", "#project", "#progress", "#practice"][index];
+}
+function loadRoute() {
+  const target = navigation.findIndex(
+    (_, index) => routeFor(index) === location.hash,
+  );
+  go(target < 0 ? 0 : target);
+}
 applyTheme();
-go(0);
+window.addEventListener("hashchange", loadRoute);
+loadRoute();
