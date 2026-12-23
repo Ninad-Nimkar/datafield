@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Datafield · Data analytics</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <button class="brand" onclick="go(0)" aria-label="Datafield home">
+          <svg viewBox="0 0 26 26" aria-hidden="true">
+            <path
+              d="M3 22V13M10 22V3M17 22V8M24 22V17"
+              stroke="currentColor"
+              stroke-width="3"
+            /></svg
+          >Datafield
+        </button>
+        <div id="tabs"></div>
+        <button id="notes" onclick="notes()">My notes</button>
+      </nav>
+    </header>
+    <main></main>
+    <footer id="status">Saved on this device</footer>
+    <dialog></dialog>
+    <script src="vendor/icons.js"></script>
+    <script src="vendor/sqlite.js"></script>
+    <script src="data/course.js"></script>
+    <script src="data/practice.js"></script>
+    <script src="src/state.js"></script>
+    <script src="src/ui.js"></script>
+    <script src="src/activity.js"></script>
+    <script src="src/lesson.js"></script>
+    <script src="src/sql.js"></script>
+    <script src="src/project.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
