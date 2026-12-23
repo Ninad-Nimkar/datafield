@@ -11,9 +11,6 @@ function lesson() {
   const [title, body] = example.split("~");
   const sql = answer === "SQL";
   const multipleChoice = answer.includes(";");
-  const hasPracticeFiles = [
-    4, 5, 6, 7, 12, 13, 14, 15, 16, 19, 21, 22, 23, 24, 26, 27,
-  ].includes(i);
   const level = i < 8 ? "Beginner" : i < 20 ? "Intermediate" : "Advanced";
   const exampleContent =
     sql || body.includes("\n")
@@ -22,8 +19,8 @@ function lesson() {
 
   $(".lesson").innerHTML = /* HTML */ `<div class="row between">
       <span class="tag"
-        >Module 0${Math.floor(i / moduleSize) + 1} &nbsp; / &nbsp; Lesson
-        ${(i % moduleSize) + 1} of 4</span
+        >Module ${String(Math.floor(i / moduleSize) + 1).padStart(2, "0")}
+        &nbsp; / &nbsp; Lesson ${(i % moduleSize) + 1} of 4</span
       ><span class="badge">${state.done[i] ? "Completed" : level} </span>
     </div>
     <h2>${name}</h2>
@@ -42,7 +39,7 @@ function lesson() {
             )
           : ""
       }${exampleContent}
-      ${hasPracticeFiles ? files() : ""}
+      ${lessonResources(i)}
     </div>
     <section class="quiz">
       <div class="tag">${sql ? "SQL challenge" : "Quick check"}</div>
@@ -64,14 +61,15 @@ function lesson() {
                 .join("") +
               "</div>"
             : '<input aria-label="Numeric answer" type=number step=any placeholder="Enter a number" onkeydown="if(event.key===\'Enter\')grade()">'
-      }${sql ? "" : button("Check answer " + icon("arrow-right"), "grade()", "primary")}
+      }${sql ? "" : '<div class="actions">' + button("Check answer " + icon("arrow-right"), "grade()", "primary") + button(icon("eye") + "Show solution", "solution()") + "</div>"}
       <div id="feedback" role="status"></div>
     </section>
     <div class="row between" style="margin-top:25px">
       ${i ? button(icon("arrow-left") + "Previous", "go(0," + (i - 1) + ")") : ""}
       <div id="next"></div>
-    </div>`;
-  if (state.done[i]) showCompletion(explanation);
+    </div>
+    ${button(icon("pencil-line") + "Practice " + moduleSkills[Math.floor(i / moduleSize)] + icon("arrow-right"), "practiceSkill(moduleSkills[Math.floor(state.idx/moduleSize)])", "link related")}`;
+  if (state.done[i]) showCompletion();
 }
 
 function choose(n) {
@@ -93,7 +91,11 @@ function grade() {
     : Math.abs(+val - Number(answer)) < 0.00001;
   feedback(
     correct,
-    correct ? explanation : multipleChoice ? "Try again. " + explanation : hint,
+    correct
+      ? explanation
+      : multipleChoice
+        ? "Try again. Review the example or open the worked solution."
+        : hint,
   );
 }
 
@@ -107,24 +109,21 @@ function feedback(ok, s) {
     "</div>";
   if (ok) {
     recordLesson();
-    showCompletion(s);
+    showCompletion();
+    const scroll = $(".moduleList").scrollTop;
     sidebar();
-    $("#outline").innerHTML =
-      icon("menu") +
-      " Course content · " +
-      Object.keys(state.done).length +
-      "/28";
+    $(".moduleList").scrollTop = scroll;
   }
 }
 
-function showCompletion(explanation) {
+function showCompletion() {
+  $(".badge").textContent = "Completed";
   $("#feedback").innerHTML =
-    '<div class="feedback ok"><b>Completed</b> · ' +
-    escapeHtml(explanation) +
-    "</div>";
+    '<div class="feedback ok"><b>Completed.</b> Saved to daily progress.</div>';
   $("#next").innerHTML = button(
-    (state.idx < 27 ? "Next lesson" : "Final project") + icon("arrow-right"),
-    state.idx < 27 ? "go(0," + (state.idx + 1) + ")" : "go(2)",
+    (state.idx < lessons.length - 1 ? "Next lesson" : "Final project") +
+      icon("arrow-right"),
+    state.idx < lessons.length - 1 ? "go(0," + (state.idx + 1) + ")" : "go(2)",
     "primary",
   );
 }

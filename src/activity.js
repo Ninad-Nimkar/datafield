@@ -22,6 +22,14 @@ function entriesFor(key) {
         ]
       : [],
   );
+  for (const problem of exercises) {
+    if (state.solved[problem.id] === key)
+      entries.push({
+        title: problem.title,
+        group: "Practice · " + problem.skill,
+        action: "openProblem('" + problem.id + "')",
+      });
+  }
   if (state.projectDate === key)
     entries.push({
       title: "Retail analysis",
@@ -46,7 +54,11 @@ function showActivity(selected = localDate()) {
   const today = localDate();
   const dates = [
     ...new Set(
-      [...Object.values(state.done), state.projectDate].filter(Boolean),
+      [
+        ...Object.values(state.done),
+        ...Object.values(state.solved),
+        state.projectDate,
+      ].filter(Boolean),
     ),
   ]
     .sort()
@@ -71,7 +83,7 @@ function showActivity(selected = localDate()) {
   $("main").innerHTML = `
     <section class="lab history">
       <h2>Daily progress</h2>
-      <p>Each topic counts once, on the day you first complete it.</p>
+      <p>Lessons, practice problems and the project count on the day you first complete them.</p>
       <div class="totals">
         <div><strong>${entriesFor(today).length}</strong>Today</div>
         <div><strong>${weeklyCount}</strong>Last 7 days</div>

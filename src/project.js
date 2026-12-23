@@ -69,6 +69,7 @@ function project() {
     <div class="actions">
       ${button("Check project", "review()", "primary")}${button(icon("download") + "Export report", "download(4)")}
     </div>
+    ${button(icon("eye") + "Show solution", "caseSolution('retail')", "link")}
     <div id="review">
       ${state.finished ? "Project submitted locally. Review your memo with the rubric above." : ""}
     </div>
@@ -94,7 +95,7 @@ function chart() {
                 "<section>Q" +
                 (j + 1) +
                 '<div style="background:' +
-                (j ? "#aac9ad" : "#878983") +
+                (j ? "var(--sage)" : "var(--sun)") +
                 ";width:calc((100% - 100px) * " +
                 a[m] / max +
                 ')"></div>' +
@@ -123,8 +124,8 @@ function review() {
     recordProject();
     msg =
       "Correct channel and decline. Your memo is saved. Use the rubric to assess the writing yourself. " +
-      (Object.keys(state.done).length === 28
-        ? "All 28 lessons and the project are complete!"
+      (Object.keys(state.done).length === lessons.length
+        ? "All " + lessons.length + " lessons and the project are complete!"
         : "");
   }
   $("#review").innerHTML =

@@ -17,20 +17,9 @@ function editor(k) {
     >
 ${escapeHtml(state.sql[k] ?? (k === "lab" ? "SELECT * FROM orders LIMIT 10" : "SELECT "))}</textarea>
     <div class="actions">
-      ${button(icon("play") + (k === "lab" ? "Run query" : "Run & check"), "runSQL()", "primary")}${k === "lab" ? "" : button(icon("lightbulb") + "Show solution", "solution()")}
+      ${button(icon("play") + (k === "lab" ? "Run query" : "Run & check"), "runSQL()", "primary")}${k === "lab" ? "" : button(icon("eye") + "Show solution", "solution()")}
     </div>
     <div id="result"></div>`;
-}
-
-function solution() {
-  modal(
-    "Worked query",
-    "<pre>" +
-      escapeHtml(lessons[state.idx].hint) +
-      "</pre><p>" +
-      lessons[state.idx].explanation +
-      "</p>",
-  );
 }
 
 function lab() {
@@ -108,7 +97,9 @@ function queryWorker() {
 function runSQL() {
   let out = $("#result"),
     sql = page === 0,
+    practicing = page === 4,
     i = state.idx;
+  if ($("#feedback")) $("#feedback").textContent = "";
   out.textContent = "Running…";
   if (job) job.terminate();
   let url = URL.createObjectURL(
@@ -143,6 +134,7 @@ function runSQL() {
       "</b>" +
       table(cols, rows.slice(0, 500)) +
       button("Export results", "download(5)");
+    if (practicing) practiceResult(pass);
     if (sql)
       feedback(
         pass,
@@ -158,6 +150,6 @@ function runSQL() {
     orders,
     customers,
     $(".code").value,
-    sql ? lessons[i].hint : null,
+    sql ? lessons[i].hint : practicing ? currentExercise().solution : null,
   ]);
 }

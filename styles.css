@@ -4,14 +4,41 @@
 }
 :root {
   color-scheme: dark;
-  --paper: #181917;
-  --surface: #20211f;
-  --raised: #292b28;
-  --line: #373935;
-  --text: #efeee8;
-  --muted: #bdbeb7;
-  --quiet: #a3a59d;
-  --sage: #b2d0b2;
+  --paper: #18211d;
+  --surface: #202c25;
+  --raised: #2b3930;
+  --line: #37473b;
+  --border: #506252;
+  --text: #faf5e7;
+  --body: #d4dbcf;
+  --muted: #c1ccbe;
+  --quiet: #a8b9aa;
+  --sage: #93d9ad;
+  --leaf: #283f32;
+  --sun: #ffbf68;
+  --rust: #ffa283;
+  --primary: #fbb563;
+  --ink: #272016;
+  --code: #111b16;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #fefcf6;
+  --surface: #f5f2e8;
+  --raised: #f2efe3;
+  --line: #e0dfd1;
+  --border: #c8ccba;
+  --text: #202e24;
+  --body: #404d44;
+  --muted: #49584c;
+  --quiet: #5c6a60;
+  --sage: #216b49;
+  --leaf: #e2f1df;
+  --sun: #a55312;
+  --rust: #b03c22;
+  --primary: #216545;
+  --ink: #fffdf4;
+  --code: #f4f4eb;
 }
 * {
   box-sizing: border-box;
@@ -96,7 +123,7 @@ nav {
   color: var(--muted);
 }
 .brand {
-  width: calc(29% - 15px);
+  width: calc(26% - 15px);
   font-size: 21px;
   letter-spacing: -0.7px;
   font-weight: 800;
@@ -110,7 +137,7 @@ nav {
 }
 #tabs {
   height: 100%;
-  gap: 32px;
+  gap: 26px;
 }
 #tabs button {
   height: 100%;
@@ -129,12 +156,12 @@ nav button:hover:not(:disabled) {
 }
 .layout {
   display: grid;
-  grid-template-columns: 26% 1fr;
+  grid-template-columns: 26% minmax(0, 1fr);
   min-height: calc(100vh - 120px);
 }
 .side {
   border-right: 1px solid var(--line);
-  padding: 40px 24px 70px 0;
+  padding: 30px 24px 45px 0;
 }
 .lesson {
   padding: 46px 0 75px;
@@ -169,7 +196,7 @@ h3 {
   font-weight: 700;
 }
 p {
-  color: #cccfc6;
+  color: var(--body);
   font-size: 16px;
   line-height: 1.8;
   margin-bottom: 14px;
@@ -199,7 +226,7 @@ footer {
   width: 100%;
   justify-content: start;
   padding: 6px 0;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
 }
 .today svg:last-child,
 .mod svg:last-child,
@@ -240,14 +267,14 @@ footer {
   margin-bottom: 14px;
 }
 .item[aria-current="step"] {
-  background: var(--raised);
-  color: var(--text);
+  background: var(--leaf);
+  color: var(--sage);
 }
 .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1px solid #85877e;
+  border: 1px solid var(--quiet);
   margin: 0 4px;
   flex: none;
 }
@@ -321,7 +348,7 @@ tr:last-child td {
 .weekArrow {
   padding: 11px 16px;
   border-radius: 6px;
-  border: 1px solid #474a44;
+  border: 1px solid var(--border);
   font-size: 14px;
 }
 .answer {
@@ -338,23 +365,24 @@ tr:last-child td {
 .answer[aria-pressed="true"],
 .week button[aria-pressed="true"] {
   border-color: var(--sage);
-  background: #293329;
+  background: var(--leaf);
   color: var(--sage);
 }
 .primary {
-  background: #e5e6de;
-  color: var(--paper);
+  background: var(--primary);
+  color: var(--ink);
   font-weight: 750;
   border: none;
 }
 .primary:hover:not(:disabled) {
-  background: #fff;
-  color: #151515;
+  background: var(--primary);
+  color: var(--ink);
+  filter: brightness(1.08);
 }
 .feedback {
   margin: 18px 0;
   padding: 14px 17px;
-  border-left: 2px solid #d6b480;
+  border-left: 2px solid var(--sun);
   background: var(--surface);
 }
 .ok {
@@ -377,7 +405,7 @@ pre {
   border-radius: 6px;
   padding: 13px;
   background: var(--surface);
-  border: 1px solid #454842;
+  border: 1px solid var(--border);
   margin: 9px 0 15px;
 }
 textarea {
@@ -390,7 +418,7 @@ pre,
     monospace;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  background: #121311;
+  background: var(--code);
 }
 dialog {
   width: min(550px, 92%);
@@ -401,7 +429,7 @@ dialog {
   padding: 24px;
 }
 dialog::backdrop {
-  background: #101110;
+  background: var(--paper);
 }
 footer {
   text-align: center;
@@ -493,7 +521,7 @@ summary {
 }
 @media (max-width: 1010px) {
   .layout {
-    grid-template-columns: 265px 1fr;
+    grid-template-columns: 265px minmax(0, 1fr);
   }
   .side {
     padding-right: 14px;
@@ -591,5 +619,363 @@ summary {
   }
   .tag {
     font-size: 10px;
+  }
+}
+
+/* Course illustration and the seven most recent study days. */
+.brand svg {
+  color: var(--sun);
+}
+#theme {
+  border-radius: 50%;
+  height: 38px;
+  width: 38px;
+  flex: none;
+  background: var(--surface);
+  color: var(--sun);
+}
+#theme:hover:not(:disabled) {
+  background: var(--raised);
+}
+#theme svg {
+  width: 20px;
+  height: 20px;
+}
+#tabs .active,
+.tag,
+.today,
+.mod[aria-expanded="true"],
+.mod[aria-expanded="true"] .number {
+  color: var(--sage);
+}
+.courseIntro {
+  position: relative;
+  background: var(--surface);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.courseIntro img {
+  display: block;
+  width: 100%;
+}
+.courseIntro h1 {
+  position: absolute;
+  top: 8px;
+  left: 14px;
+  font-size: 18px;
+  line-height: 1.2;
+  width: auto;
+  letter-spacing: -0.45px;
+}
+.courseIntro img {
+  margin-top: 27px;
+}
+.miniWeek {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 0 0 18px;
+  gap: 2px;
+}
+.miniWeek button {
+  flex-direction: column;
+  gap: 4px;
+  color: var(--quiet);
+  font-size: 11px;
+  border-radius: 8px;
+}
+.miniWeek span {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+.miniWeek span:has(svg) {
+  background: var(--leaf);
+  color: var(--sage);
+}
+.miniWeek .current span {
+  background: var(--primary);
+  color: var(--ink);
+}
+.miniWeek svg {
+  width: 15px;
+}
+.badge {
+  padding: 4px 12px;
+  background: var(--leaf);
+  color: var(--sage);
+  border-radius: 18px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.answer b,
+.quiz .tag {
+  color: var(--sun);
+}
+.quiz .tag:before {
+  display: inline-block;
+  content: "";
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  margin: 0 9px 1px 2px;
+  background: currentColor;
+}
+.answer {
+  background: var(--surface);
+}
+.lesson .example tr td:first-child:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sage);
+  margin-right: 9px;
+}
+.lesson .example tr:nth-child(2) td:first-child:before {
+  background: var(--rust);
+}
+.lesson .example tr:nth-child(3) td:first-child:before {
+  background: var(--sun);
+}
+.related {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.moduleList,
+.problemList {
+  position: relative;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  overscroll-behavior: contain;
+}
+.moduleList {
+  max-height: max(315px, calc(100vh - 442px));
+  padding-right: 7px;
+}
+.problemList {
+  max-height: max(400px, calc(100vh - 332px));
+  padding-right: 6px;
+}
+.side {
+  position: sticky;
+  align-self: start;
+  top: 0;
+  min-width: 0;
+}
+.mod {
+  padding: 12px 0;
+}
+#problemMenu {
+  padding-top: 36px;
+}
+#problemMenu h3 {
+  margin-bottom: 0;
+}
+.problemToggle {
+  display: none;
+}
+.practiceHead {
+  padding: 28px 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+.practiceHead h2 {
+  margin: 0;
+  font-size: 40px;
+}
+.filters {
+  display: flex;
+  gap: 20px;
+}
+.filters label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  margin: 0;
+  color: var(--muted);
+}
+.filters select {
+  padding: 9px 14px;
+  margin: 0;
+  font-weight: 650;
+  color: var(--text);
+}
+.problem h2 {
+  font-size: clamp(30px, 3vw, 42px);
+}
+.problem {
+  padding-top: 36px;
+}
+.problem .scroll {
+  max-height: 350px;
+}
+.problem details {
+  margin: 18px 0;
+}
+.problem #response {
+  max-width: 400px;
+}
+.pager {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.groupTitle {
+  font-weight: 750;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 11px;
+  padding: 20px 0 8px 8px;
+}
+.level0 {
+  color: var(--sage);
+}
+.level1 {
+  color: var(--sun);
+}
+.level2 {
+  color: var(--rust);
+}
+.badge.level1,
+.badge.level2 {
+  background: var(--surface);
+}
+#workpad {
+  font:
+    14px/1.65 Consolas,
+    monospace;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+dialog::backdrop {
+  background: #151d19;
+}
+dialog {
+  max-height: 86vh;
+}
+dialog .row h3 {
+  margin: 0;
+}
+dialog .row {
+  margin-bottom: 18px;
+}
+@media (max-width: 1060px) {
+  .brand {
+    width: auto;
+    margin-right: 10px;
+  }
+  #tabs {
+    gap: 16px;
+  }
+  nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 900px) {
+  #tabs {
+    gap: 11px;
+  }
+  nav {
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+}
+@media (max-width: 790px) {
+  .side {
+    position: static;
+  }
+  .moduleList,
+  .problemList {
+    max-height: none;
+    overflow: visible;
+  }
+  .courseIntro {
+    display: none;
+  }
+  .practiceHead {
+    display: block;
+    padding: 19px 0 14px;
+  }
+  .practiceHead h2 {
+    font-size: 32px;
+    margin-bottom: 13px;
+  }
+  .problemToggle {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 16px 0;
+    color: var(--sage);
+    font-size: 14px;
+  }
+  .problem {
+    padding-top: 8px;
+  }
+  .filters {
+    gap: 10px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .filters label {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .filters select {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .pager .outline {
+    font-size: 13px;
+    padding: 9px;
+  }
+  #problemMenu {
+    padding: 8px 0;
+  }
+  #tabs {
+    gap: 3px;
+  }
+  #tabs button {
+    font-size: clamp(10px, 3vw, 14px);
+  }
+  .actions {
+    gap: 7px;
+  }
+  .actions button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .badge {
+    padding: 3px 8px;
+  }
+  .lesson .example tr td:first-child:before {
+    margin-right: 4px;
+    width: 6px;
+    height: 6px;
+  }
+}
+@media (max-width: 360px) {
+  #notes svg {
+    display: none;
+  }
+  #tabs button {
+    font-size: 9.5px;
+  }
+  .tag {
+    letter-spacing: 0.6px;
   }
 }

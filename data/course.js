@@ -117,11 +117,11 @@ const lessons = [
     intro:
       "SQL asks a database for rows. SELECT names the fields, FROM names the table and WHERE keeps matching records. Use single quotes for text. ORDER BY sorts, DESC puts larger values first and LIMIT caps the result.",
     example:
-      "Read the first five orders~SELECT id, revenue FROM orders WHERE channel = 'Web' ORDER BY id LIMIT 5",
+      "Read the first five orders~SELECT\n  id,\n  revenue\nFROM\n  orders\nWHERE\n  channel = 'Web'\nORDER BY\n  id\nLIMIT\n  5",
     question:
       "Return id and revenue for the 3 highest revenue Web orders. Break ties by smaller id first.",
     answer: "SQL",
-    hint: "SELECT id, revenue FROM orders WHERE channel = 'Web' ORDER BY revenue DESC, id LIMIT 3",
+    hint: "SELECT\n  id,\n  revenue\nFROM\n  orders\nWHERE\n  channel = 'Web'\nORDER BY\n  revenue DESC,\n  id\nLIMIT\n  3",
     explanation: "Use a second sort key to make ties predictable.",
   },
   {
@@ -129,11 +129,11 @@ const lessons = [
     intro:
       "GROUP BY collapses rows with the same label. COUNT(*) counts rows. COUNT(cost) skips missing costs. WHERE filters before aggregation and HAVING filters entire groups afterward.",
     example:
-      "Count by channel~SELECT channel, COUNT(*) FROM orders GROUP BY channel ORDER BY channel",
+      "Count by channel~SELECT\n  channel,\n  COUNT(*)\nFROM\n  orders\nGROUP BY\n  channel\nORDER BY\n  channel",
     question:
       "Return channel and total revenue for each channel, highest total first.",
     answer: "SQL",
-    hint: "SELECT channel, SUM(revenue) AS total FROM orders GROUP BY channel ORDER BY total DESC",
+    hint: "SELECT\n  channel,\n  SUM(revenue) AS total\nFROM\n  orders\nGROUP BY\n  channel\nORDER BY\n  total DESC",
     explanation:
       "Each order contributes once. Compare the three sums with the pivot table.",
   },
@@ -142,11 +142,11 @@ const lessons = [
     intro:
       "Customers has one row per customer. Orders contains customer_id, which points to customers.id. An INNER JOIN keeps matches. A LEFT JOIN preserves every left row and fills missing right fields with NULL.",
     example:
-      "Check your join~SELECT o.id, c.region FROM orders o LEFT JOIN customers c ON o.customer_id = c.id LIMIT 5",
+      "Check your join~SELECT\n  o.id,\n  c.region\nFROM\n  orders o\n  LEFT JOIN customers c ON o.customer_id = c.id\nLIMIT\n  5",
     question:
       "Return region and order count for matched orders only. Sort by region A to Z.",
     answer: "SQL",
-    hint: "SELECT c.region, COUNT(*) FROM orders o JOIN customers c ON o.customer_id=c.id GROUP BY c.region ORDER BY c.region",
+    hint: "SELECT\n  c.region,\n  COUNT(*)\nFROM\n  orders o\n  JOIN customers c ON o.customer_id = c.id\nGROUP BY\n  c.region\nORDER BY\n  c.region",
     explanation:
       "The counts should sum to 240. A duplicate customer key would multiply joined orders.",
   },
@@ -155,11 +155,11 @@ const lessons = [
     intro:
       "WITH names an intermediate result called a common table expression. A window calculation keeps individual rows. PARTITION BY restarts it for each group. ORDER BY inside OVER defines sequence.",
     example:
-      "Build a running sum~WITH daily AS (SELECT day, SUM(revenue) AS r FROM orders GROUP BY day) SELECT day, SUM(r) OVER (ORDER BY day) FROM daily ORDER BY day",
+      "Build a running sum~WITH\n  daily AS (\n    SELECT\n      day,\n      SUM(revenue) AS r\n    FROM\n      orders\n    GROUP BY\n      day\n  )\nSELECT\n  day,\n  SUM(r) OVER (\n    ORDER BY\n      day\n  )\nFROM\n  daily\nORDER BY\n  day",
     question:
       "Return id and cumulative revenue for the first 5 orders in id order across all channels. Use the original orders table.",
     answer: "SQL",
-    hint: "SELECT id, SUM(revenue) OVER (ORDER BY id) FROM orders ORDER BY id LIMIT 5",
+    hint: "SELECT\n  id,\n  SUM(revenue) OVER (\n    ORDER BY\n      id\n  )\nFROM\n  orders\nORDER BY\n  id\nLIMIT\n  5",
     explanation:
       "Unique IDs define the sequence. For a running total per channel, add PARTITION BY channel before the window order.",
   },

@@ -1,4 +1,10 @@
-const navigation = ["Course", "SQL lab", "Final project", "Daily progress"];
+const navigation = [
+  "Course",
+  "SQL lab",
+  "Final project",
+  "Daily progress",
+  "Practice",
+];
 let page = 0;
 let opened, choice, job;
 const moduleSize = 4;
@@ -13,9 +19,13 @@ function go(destination, lessonIndex = state.idx) {
     (page === 0 ? lessons[lessonIndex].title : navigation[page]) +
     " · Datafield";
   $("#notes").innerHTML = icon("notebook-pen") + "My notes";
-  $("#tabs").innerHTML = navigation
-    .map((label, index) =>
-      button(label, "go(" + index + ")", index === page ? "active" : ""),
+  $("#tabs").innerHTML = [0, 4, 1, 2, 3]
+    .map((index) =>
+      button(
+        navigation[index],
+        "go(" + index + ")",
+        index === page ? "active" : "",
+      ),
     )
     .join("");
   const main = $("main");
@@ -28,6 +38,9 @@ function go(destination, lessonIndex = state.idx) {
       </div>`;
     sidebar();
     lesson();
+    const current = $(".moduleList [aria-current=step]");
+    if (current)
+      $(".moduleList").scrollTop = Math.max(0, current.offsetTop - 95);
   }
   if (page === 1) main.innerHTML = lab();
   if (page === 2) {
@@ -35,6 +48,7 @@ function go(destination, lessonIndex = state.idx) {
     chart();
   }
   if (page === 3) showActivity();
+  if (page === 4) practice();
   window.scrollTo(0, 0);
 }
 
@@ -46,7 +60,12 @@ function toggleOutline() {
 function toggleModule(index) {
   opened = opened === index ? -1 : index;
   sidebar();
-  document.querySelectorAll(".mod")[index].focus({ preventScroll: true });
+  const selected = document.querySelectorAll(".mod")[index];
+  selected.focus({ preventScroll: true });
+  $(".moduleList").scrollTop = Math.max(
+    0,
+    selected.parentElement.offsetTop - 8,
+  );
 }
 
 function moduleSection(name, index) {
@@ -88,11 +107,13 @@ function sidebar() {
   $("#outline").innerHTML =
     icon("menu") + " Course outline · " + count + "/" + lessons.length;
   $(".side").innerHTML = `
-    <h1>Data analytics</h1>
+    <div class="courseIntro"><h1>Data analytics</h1><img src="field.svg" alt=""></div>
     <div class="row between small"><span>${count} of ${lessons.length} lessons</span><span>${percent}%</span></div>
     <div class="track"><div style="width:${percent}%"></div></div>
     <button class="today" onclick="go(3)">${icon("calendar-days")}Today · ${today} ${today === 1 ? "topic" : "topics"} ${icon("chevron-right")}</button>
-    ${modules.map(moduleSection).join("")}
+    ${miniWeek()}
+    <div class="moduleList">${modules.map(moduleSection).join("")}</div>
     <button class="mod" onclick="go(2)"><span class="number">${icon(state.finished ? "check" : "trophy")}</span>Final project</button>`;
 }
+applyTheme();
 go(0);

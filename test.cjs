@@ -44,7 +44,8 @@ async function verify() {
     );
     await page.setViewportSize({ width: 375, height: 810 });
     if (process.env.PREVIEW) await page.screenshot({ path: "activity.png" });
-    for (let i = 0; i < 28; i++) {
+    const total = await page.evaluate(() => lessons.length);
+    for (let i = 0; i < total; i++) {
       await page.evaluate((i) => {
         go(0, i);
         const { answer, hint } = lessons[i];
@@ -81,14 +82,113 @@ async function verify() {
     await page.getByText("Check project").click();
     assert.match(await page.locator("#review").innerText(), /complete!/);
     await page.reload();
-    assert.equal(await page.evaluate(() => Object.keys(state.done).length), 28);
+    assert.equal(
+      await page.evaluate(() => Object.keys(state.done).length),
+      total,
+    );
     assert.equal(await page.evaluate(() => state.projectDate), "2026-02-01");
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 8; i++) {
+      if (i === 5) continue;
       const event = page.waitForEvent("download");
       await page.evaluate((id) => download(id), i);
       const downloadFile = await event;
       assert.equal(await downloadFile.failure(), null);
     }
+    // Verify the practice page via its controls, including the small-screen menu.
+    await page.locator("#theme").click();
+    const chosenTheme = await page.getAttribute("html", "data-theme");
+    await page.reload();
+    assert.equal(await page.getAttribute("html", "data-theme"), chosenTheme);
+    await page.getByText("Practice", { exact: true }).click();
+    await page.selectOption("#level", "2");
+    assert.equal(await page.locator(".problemList button").count(), 6);
+    await page.click(".problemToggle");
+    await page.getByText("Product share", { exact: true }).click();
+    await page.locator(".code").fill("SELECT 1");
+    await page.locator(".problem .primary").click();
+    await page.waitForSelector("#feedback .feedback");
+    assert.match(await page.locator("#feedback").innerText(), /Try again/);
+    await page.getByText("Show solution", { exact: true }).click();
+    assert.match(await page.locator("dialog pre").innerText(), /WITH\s+totals/);
+    await page.keyboard.press("Escape");
+    assert.equal(
+      await page.evaluate(() => Object.keys(state.solved).length),
+      0,
+    );
+    await page.selectOption("#skill", "Python");
+    await page.locator("#workpad").fill("df.isna().sum().sum()");
+    await page.locator("#response").fill("0");
+    await page.locator(".problem .primary").click();
+    assert.match(await page.locator("#feedback").innerText(), /Correct/);
+    await page.reload();
+    await page.getByText("Practice", { exact: true }).click();
+    assert.equal(await page.inputValue("#workpad"), "df.isna().sum().sum()");
+    await page.selectOption("#skill", "SQL");
+    await page.selectOption("#level", "2");
+    if (process.env.PREVIEW) await page.screenshot({ path: "problem.png" });
+    await page.setViewportSize({ width: 1380, height: 920 });
+    if (process.env.PREVIEW) await page.screenshot({ path: "practice.png" });
+    await page.evaluate(() => go(0, 0));
+    if (process.env.PREVIEW) await page.screenshot({ path: "dark.png" });
+    await page.locator(".mod").nth(15).click();
+    assert(
+      await page
+        .locator(".item")
+        .first()
+        .evaluate(
+          (el) => el.getBoundingClientRect().bottom < window.innerHeight,
+        ),
+    );
+    await page.setViewportSize({ width: 360, height: 810 });
+    const ids = await page.evaluate(() => exercises.map((item) => item.id));
+    assert.equal(ids.length, 72);
+    for (const id of ids) {
+      const ok = await page.evaluate((id) => {
+        openProblem(id);
+        const item = currentExercise();
+        const hidden =
+          !document.querySelector("dialog").open &&
+          (!document
+            .querySelector("main")
+            .textContent.includes(item.solution) ||
+            state.drafts[id]);
+        solution();
+        const revealed = document
+          .querySelector("dialog pre")
+          .textContent.includes(item.solution);
+        document.querySelector("dialog").close();
+        if (state.skill === "SQL") {
+          document.querySelector(".code").value = item.solution;
+          runSQL();
+        } else {
+          document.querySelector("#response").value = item.answer;
+          checkPractice();
+        }
+        return (
+          hidden &&
+          revealed &&
+          document.documentElement.scrollWidth <= innerWidth
+        );
+      }, id);
+      assert(ok, "Solution visibility or overflow " + id);
+      await page.waitForFunction((id) => !!state.solved[id], id);
+    }
+    await page.reload();
+    assert.equal(
+      await page.evaluate(() => Object.keys(state.solved).length),
+      72,
+    );
+    await page.evaluate(() => go(3));
+    assert.equal(await page.locator(".history > .topic").count(), total + 72);
+    await page
+      .locator(".history > .topic")
+      .filter({ hasText: "Product share" })
+      .click();
+    assert.equal(
+      await page.locator(".problem h2").innerText(),
+      "Product share",
+    );
+
     assert.deepEqual(errors, []);
     console.log(
       "Passed lessons, local dates, reviews, mobile width, SQL, project and downloads.",
@@ -101,3 +201,4 @@ verify().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
+

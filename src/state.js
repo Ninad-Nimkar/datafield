@@ -1,6 +1,20 @@
 // Each lesson ID maps to its first completion date in local calendar time.
 const storageKey = "datafield-dark-v1";
-const state = { done: {}, idx: 0, notes: {}, sql: {}, project: {} };
+const state = {
+  done: {},
+  idx: 0,
+  notes: {},
+  sql: {},
+  project: {},
+  solved: {},
+  drafts: {},
+  skill: "SQL",
+  level: "all",
+  exercise: "sql-1",
+  theme: window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light",
+};
 let lastResults = "";
 try {
   Object.assign(state, JSON.parse(localStorage.getItem(storageKey) || "{}"));
